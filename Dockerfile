@@ -38,6 +38,7 @@ ARG POSTHOG_API_KEY=""
 ARG POSTHOG_API_ENDPOINT=""
 ARG SENTRY_DSN=""
 ARG VK_SHARED_API_BASE=""
+ARG VK_SHARED_API_BASE_PUBLIC=""
 
 ENV CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse
 ENV CARGO_NET_GIT_FETCH_WITH_CLI=true
@@ -46,6 +47,7 @@ ENV POSTHOG_API_KEY=${POSTHOG_API_KEY}
 ENV POSTHOG_API_ENDPOINT=${POSTHOG_API_ENDPOINT}
 ENV SENTRY_DSN=${SENTRY_DSN}
 ENV VK_SHARED_API_BASE=${VK_SHARED_API_BASE}
+ENV VK_SHARED_API_BASE_PUBLIC=${VK_SHARED_API_BASE_PUBLIC}
 
 WORKDIR /app
 
@@ -116,6 +118,8 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
+    nodejs \
+    npm \
     openssh-client \
     tini \
     wget \

@@ -58,6 +58,7 @@ pub struct LocalDeployment {
     queued_message_service: QueuedMessageService,
     remote_client: Result<RemoteClient, RemoteClientNotConfigured>,
     shared_api_base: Option<String>,
+    public_shared_api_base: Option<String>,
     auth_context: AuthContext,
     oauth_handoffs: Arc<RwLock<HashMap<Uuid, PendingHandoff>>>,
     trusted_key_auth: TrustedKeyAuthRuntime,
@@ -158,6 +159,11 @@ impl Deployment for LocalDeployment {
             .ok()
             .or_else(|| option_env!("VK_SHARED_API_BASE").map(|s| s.to_string()));
 
+        let public_api_base = std::env::var("VK_SHARED_API_BASE_PUBLIC")
+            .ok()
+            .or_else(|| option_env!("VK_SHARED_API_BASE_PUBLIC").map(|s| s.to_string()))
+            .or_else(|| api_base.clone());
+
         let remote_client = match &api_base {
             Some(url) => match RemoteClient::new(url, auth_context.clone()) {
                 Ok(client) => {
@@ -236,6 +242,7 @@ impl Deployment for LocalDeployment {
             queued_message_service,
             remote_client,
             shared_api_base: api_base,
+            public_shared_api_base: public_api_base,
             auth_context,
             oauth_handoffs,
             trusted_key_auth,
@@ -321,7 +328,7 @@ impl Deployment for LocalDeployment {
     }
 
     fn shared_api_base(&self) -> Option<String> {
-        self.shared_api_base.clone()
+        self.public_shared_api_base.clone()
     }
 }
 

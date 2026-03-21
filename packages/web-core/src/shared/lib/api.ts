@@ -1185,15 +1185,23 @@ export async function getCachedToken(): Promise<string | null> {
 const handleRemoteResponse = async <T>(response: Response): Promise<T> => {
   if (!response.ok) {
     let errorMessage = `Request failed with status ${response.status}`;
+    const jsonResponse = response.clone();
+    const textResponse = response.clone();
 
     try {
-      const body = (await response.json()) as {
+      const body = (await jsonResponse.json()) as {
         error?: string;
         message?: string;
       };
       errorMessage = body.error || body.message || errorMessage;
     } catch {
-      errorMessage = response.statusText || errorMessage;
+      try {
+        const bodyText = (await textResponse.text()).trim();
+        errorMessage =
+          bodyText.slice(0, 200) || response.statusText || errorMessage;
+      } catch {
+        errorMessage = response.statusText || errorMessage;
+      }
     }
 
     throw new ApiError(errorMessage, response.status, response);
@@ -1201,6 +1209,18 @@ const handleRemoteResponse = async <T>(response: Response): Promise<T> => {
 
   if (response.status === 204) {
     return undefined as T;
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    const bodyPreview = (await response.text()).trim().slice(0, 200);
+    const responseType = contentType || 'unknown content type';
+    const details = bodyPreview ? `: ${bodyPreview}` : '';
+    throw new ApiError(
+      `Expected JSON response but received ${responseType}${details}`,
+      response.status,
+      response
+    );
   }
 
   return response.json() as Promise<T>;

@@ -1,4 +1,10 @@
-use axum::{Json, Router, http::header::HeaderName, middleware, routing::get};
+use axum::{
+    Json, Router,
+    http::{StatusCode, header::HeaderName},
+    middleware,
+    routing::{any, get},
+};
+use serde_json::json;
 use serde::Serialize;
 use tower_http::{
     compression::CompressionLayer,
@@ -144,6 +150,7 @@ pub fn router(state: AppState) -> Router {
     Router::<AppState>::new()
         .nest("/v1", v1_public)
         .nest("/v1", v1_protected)
+        .route("/v1/{*path}", any(api_not_found))
         .fallback_service(spa)
         .layer(CompressionLayer::new())
         .layer(middleware::from_fn(
@@ -178,6 +185,13 @@ async fn health() -> Json<HealthResponse> {
         status: "ok",
         version: env!("CARGO_PKG_VERSION"),
     })
+}
+
+async fn api_not_found() -> impl axum::response::IntoResponse {
+    (
+        StatusCode::NOT_FOUND,
+        Json(json!({ "error": "API route not found" })),
+    )
 }
 
 /// Collect all mutation definitions for TypeScript generation.

@@ -27,6 +27,7 @@ pub mod repo;
 pub mod scratch;
 pub mod search;
 pub mod sessions;
+pub mod shared_remote_proxy;
 pub mod tags;
 pub mod terminal;
 pub mod workspaces;
@@ -47,6 +48,7 @@ pub fn router(deployment: DeploymentImpl) -> IntoMakeService<Router> {
         .merge(approvals::router())
         .merge(scratch::router(&deployment))
         .merge(search::router(&deployment))
+        .merge(shared_remote_proxy::router())
         .merge(releases::router())
         .merge(migration::router())
         .merge(sessions::router(&deployment))
